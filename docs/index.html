@@ -2,8 +2,96 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>QEC library</title>
+    <title>QECathlon - The Decoder Olympics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <link rel="stylesheet" href="../style.css">
+    <style>
+        .qec-header {
+            margin: 2rem 0 1.5rem;
+        }
+        .qec-header h1 {
+            margin-bottom: 0.4rem;
+            font-size: 2.2rem;
+        }
+        .qec-subtitle {
+            opacity: 0.85;
+            font-size: 1.1rem;
+            max-width: 720px;
+        }
+        .event-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+        .tab-btn {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid rgba(128, 128, 128, 0.35);
+            background: transparent;
+            color: inherit;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .tab-btn.active {
+            background: rgba(128, 128, 128, 0.2);
+            border-color: currentColor;
+        }
+        .tab-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .plot-card {
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            background: rgba(128, 128, 128, 0.04);
+        }
+        .plot-card img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 6px;
+        }
+        .plot-caption {
+            margin-top: 0.9rem;
+            font-size: 0.92rem;
+            opacity: 0.8;
+            text-align: center;
+        }
+        .decoder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin: 1.25rem 0 2.5rem;
+        }
+        .decoder-card {
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            border-radius: 8px;
+            padding: 1rem;
+            background: rgba(128, 128, 128, 0.03);
+        }
+        .decoder-card h3 {
+            margin: 0 0 0.35rem;
+            font-size: 1.05rem;
+            font-family: monospace;
+        }
+        .decoder-card p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .methodology-box {
+            border-left: 3px solid currentColor;
+            padding-left: 1rem;
+            margin: 1.5rem 0 3rem;
+            opacity: 0.9;
+        }
+    </style>
 </head>
 <body>
     <section class="wide-section">
@@ -11,11 +99,73 @@
             <a href="../index.html" class="btn">↩ 🏠</a>
             <a href="https://github.com/marcosj/qeclib" class="btn" target="_blank" style="display: inline-flex; align-items: center; gap: 8px;">
                 <span>Open on</span>
-                <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor" style="vertical-align: middle;">
-                    <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path>
-                </svg>
+                <i class="fa-brands fa-github"></i>
                 <span>↗</span>
             </a>
+        </div>
+
+        <header class="qec-header">
+            <h1>🏅 QECathlon</h1>
+            <p class="qec-subtitle">
+                The Quantum Error Correction Decoder Olympics — benchmarking decoding throughput (shots/sec) against logical error rate (LER) on identical Stim circuits.
+            </p>
+        </header>
+
+        <h2>🏟️ Events</h2>
+        <div class="event-tabs">
+            <button class="tab-btn active">Repetition Code (Live)</button>
+            <button class="tab-btn" disabled title="Coming soon">Surface Code (Soon)</button>
+            <button class="tab-btn" disabled title="Coming soon">Color Code (Soon)</button>
+            <button class="tab-btn" disabled title="Coming soon">Bivariate Bicycle (Soon)</button>
+        </div>
+
+        <div class="plot-card">
+            <img src="img/pareto_rep.png" alt="Repetition Code Decoder Speed vs Logical Error Rate Pareto Plot">
+            <p class="plot-caption">
+                <strong>Repetition Code Sprint:</strong> Wall-clock batch decoding throughput vs. logical error rate. Dashed line marks the speed–accuracy Pareto frontier.
+            </p>
+        </div>
+
+        <h2>🏃 Competing Decoders</h2>
+        <div class="decoder-grid">
+            <div class="decoder-card">
+                <h3>pymatching</h3>
+                <p>Minimum-Weight Perfect Matching (MWPM)</p>
+            </div>
+            <div class="decoder-card">
+                <h3>fusion_blossom</h3>
+                <p>Parallel &amp; Fusion MWPM</p>
+            </div>
+            <div class="decoder-card">
+                <h3>tesseract</h3>
+                <p>Search-based / A* Syndrome Decoder</p>
+            </div>
+            <div class="decoder-card">
+                <h3>bplsd</h3>
+                <p>Belief Propagation + Localized Statistics Decoding</p>
+            </div>
+            <div class="decoder-card">
+                <h3>bposd</h3>
+                <p>Belief Propagation + Ordered Statistics Decoding</p>
+            </div>
+            <div class="decoder-card">
+                <h3>beliefmatching</h3>
+                <p>Belief Propagation + MWPM</p>
+            </div>
+            <div class="decoder-card">
+                <h3>mwpf</h3>
+                <p>Minimum-Weight Parity Factor</p>
+            </div>
+            <div class="decoder-card">
+                <h3>belief_find</h3>
+                <p>Belief Propagation + Union-Find</p>
+            </div>
+        </div>
+
+        <h2>📊 Benchmark Rules</h2>
+        <div class="methodology-box">
+            <p><strong>Same Track, Same Noise:</strong> All decoders receive identical syndrome batches sampled from <code>stim</code>.</p>
+            <p><strong>Pure Decoding Time:</strong> Graph compilation and shot sampling are excluded from the stopwatch—only batch syndrome decoding is timed.</p>
         </div>
 
     </section>
