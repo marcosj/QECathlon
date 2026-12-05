@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qecathlon"
+version = "0.1.0"
+description = "The Quantum Error Correction Decoder Olympics: speed vs. logical error rate benchmarks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "marcosj" }
+]
+keywords = [
+    "quantum-error-correction",
+    "qec",
+    "stim",
+    "decoders",
+    "benchmark",
+    "pareto-frontier"
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+dependencies = [
+    "stim>=1.13.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+]
+
+[project.optional-dependencies]
+decoders = [
+    "pymatching>=2.4.0",
+    "fusion-blossom>=0.2.13",
+    "ldpc>=2.4.1",
+    "beliefmatching>=0.2.0",
+    "mwpf>=0.2.12",
+    "tesseract-decoder>=0.1.0",
+    "chromobius>=1.1.1",
+    "stimbposd>=0.2.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+all = [
+    "qecathlon[decoders,dev]",
+]
+
+[project.scripts]
+qecathlon = "qecathlon.cli:main"
+
+[project.urls]
+Homepage = "https://marcosj.github.io/QECathlon"
+Repository = "https://github.com/marcosj/QECathlon"
+Issues = "https://github.com/marcosj/QECathlon/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
