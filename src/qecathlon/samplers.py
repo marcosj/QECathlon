@@ -9,6 +9,7 @@ from qecathlon.decoders import custom_decoders, get_decoder
 
 DEFAULT_DECODERS = [
     "pymatching",
+    "pymatching-correlated",
     "fusion_blossom",
     "hypergraph_union_find",
     "mw_parity_factor",

@@ -181,9 +181,19 @@ def plot_pareto(
             best_ler = ler
 
     fig, ax = plt.subplots(figsize=(9, 5.5), layout="constrained")
-    for name, speed, ler in points:
+
+    xs = [np.log10(pt[1]) for pt in points]
+    ys = [np.log10(pt[2]) if ylog else pt[2] for pt in points]
+    x_span = max(max(xs) - min(xs), 1e-9)
+    y_span = max(max(ys) - min(ys), 1e-9)
+    placed: list[tuple[float, float]] = []
+
+    for (name, speed, ler), xn, yn in zip(points, xs, ys):
         ax.scatter(speed, ler, s=90, zorder=3)
-        ax.annotate(name, (speed, ler), textcoords="offset points", xytext=(6, 4), fontsize=9)
+        near = sum(abs(xn - px) / x_span < 0.14 and abs(yn - py) / y_span < 0.06 for px, py in placed)
+        offset = (6, 5) if near % 2 == 0 else (6, -11)
+        ax.annotate(name, (speed, ler), textcoords="offset points", xytext=offset, fontsize=9)
+        placed.append((xn, yn))
 
     if len(pareto) > 1:
         ax.plot(
@@ -191,13 +201,14 @@ def plot_pareto(
             [pt[2] for pt in pareto],
             "--", color="crimson", alpha=0.7, linewidth=1.8, label="Pareto Frontier", zorder=2,
         )
+        ax.legend(loc="best")
 
     ax.set_xscale("log")
     if ylog:
         ax.set_yscale("log")
+    ax.margins(x=0.18, y=0.12)
     ax.set_xlabel("Throughput (Shots / Second)  →  Faster", fontsize=11)
     ax.set_ylabel("Logical Error Rate (LER)  →  More Accurate (Lower)", fontsize=11)
     ax.set_title(f"Decoder Speed vs. Accuracy Pareto Plot (d = {d}, p = {p})")
     ax.grid(True, which="both", alpha=0.3)
-    ax.legend(loc="upper right")
     return _finish(fig, out)

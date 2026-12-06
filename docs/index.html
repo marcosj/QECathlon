@@ -16,7 +16,7 @@
         .qec-subtitle {
             opacity: 0.85;
             font-size: 1.1rem;
-            max-width: 720px;
+            max-width: 740px;
         }
         .event-tabs {
             display: flex;
@@ -42,6 +42,12 @@
             opacity: 0.45;
             cursor: not-allowed;
         }
+        .event-panel {
+            display: none;
+        }
+        .event-panel.active {
+            display: block;
+        }
         .plot-card {
             border: 1px solid rgba(128, 128, 128, 0.25);
             border-radius: 10px;
@@ -51,7 +57,7 @@
         }
         .plot-card img {
             width: 100%;
-            max-width: 900px;
+            max-width: 960px;
             height: auto;
             display: block;
             margin: 0 auto;
@@ -107,23 +113,57 @@
         <header class="qec-header">
             <h1>🏅 QECathlon</h1>
             <p class="qec-subtitle">
-                The Quantum Error Correction Decoder Olympics - benchmarking decoding throughput (shots/sec) against logical error rate (LER) on identical Stim circuits.
+                The Quantum Error Correction Decoder Olympics - benchmarking pure batch decoding throughput (shots/sec) against logical error rate (LER) on identical Stim circuits and Qiskit Aer SI1000 runs.
             </p>
         </header>
 
         <h2>🏟️ Events</h2>
         <div class="event-tabs">
-            <button class="tab-btn active">Repetition Code (Live)</button>
-            <button class="tab-btn" disabled title="Coming soon">Surface Code (Soon)</button>
+            <button class="tab-btn active" data-event="rep">Repetition Code (Live)</button>
+            <button class="tab-btn" data-event="surface">Surface Code (Live)</button>
             <button class="tab-btn" disabled title="Coming soon">Color Code (Soon)</button>
             <button class="tab-btn" disabled title="Coming soon">Bivariate Bicycle (Soon)</button>
         </div>
 
-        <div class="plot-card">
-            <img src="img/pareto_rep.png" alt="Repetition Code Decoder Speed vs Logical Error Rate Pareto Plot">
-            <p class="plot-caption">
-                <strong>Repetition Code Sprint:</strong> Wall-clock batch decoding throughput vs. logical error rate. Dashed line marks the speed–accuracy Pareto frontier.
-            </p>
+        <!-- Repetition Code Panel -->
+        <div class="event-panel active" id="panel-rep">
+            <div class="plot-card">
+                <img src="img/pareto_repetition.svg" alt="Repetition Code Speed vs Logical Error Rate Pareto Plot">
+                <p class="plot-caption">
+                    <strong>Repetition Code Sprint (d = 7, p = 0.025):</strong> Pure batch decoding throughput vs. logical error rate. Dashed line marks the speed–accuracy Pareto frontier.
+                </p>
+            </div>
+
+            <div class="plot-card">
+                <img src="img/ratio_repetition.svg" alt="Repetition Code Relative LER Ratio vs PyMatching" loading="lazy">
+                <p class="plot-caption">
+                    <strong>Accuracy Ratio vs. PyMatching (d = 3, 5, 7):</strong> Normalized logical error rate (<code>LER / LER(pymatching)</code>), exposing accuracy gaps on fast low-iteration presets.
+                </p>
+            </div>
+
+            <div class="plot-card">
+                <img src="img/ler_repetition.svg" alt="Repetition Code Logical Error Rate Sweeps" loading="lazy">
+                <p class="plot-caption">
+                    <strong>Physical Error Rate Sweep (d = 3, 5, 7):</strong> Logical error rate scaling under uniform circuit-level depolarizing noise via <code>stim</code> + <code>sinter</code>.
+                </p>
+            </div>
+
+            <div class="plot-card">
+                <img src="img/pareto_repetition_aer.svg" alt="Qiskit Aer SI1000 Repetition Code Pareto Plot" loading="lazy">
+                <p class="plot-caption">
+                    <strong>Qiskit Aer Hybrid Verification (SI1000, d = 7, p = 0.01):</strong> Aer stabilizer-simulated syndromes decoded via aligned Stim DEMs across <code>pymatching</code>, <code>fusion_blossom</code>, and <code>bplsd-serial-minsum</code>.
+                </p>
+            </div>
+        </div>
+
+        <!-- Surface Code Panel -->
+        <div class="event-panel" id="panel-surface">
+            <div class="plot-card">
+                <img src="img/pareto_surface.svg" alt="Rotated Surface Code d=5 Pareto Plot" loading="lazy">
+                <p class="plot-caption">
+                    <strong>Rotated Surface Code Scaling (d = 5, p = 0.008):</strong> <code>pymatching-correlated</code> captures a 16% LER improvement at 53k shots/s while search/hypergraph solvers hit steep scaling overhead.
+                </p>
+            </div>
         </div>
 
         <h2>🏃 Competing Decoders</h2>
@@ -133,12 +173,24 @@
                 <p>Minimum-Weight Perfect Matching (MWPM)</p>
             </div>
             <div class="decoder-card">
+                <h3>pymatching-correlated</h3>
+                <p>Correlated MWPM (X/Z edge reweighting)</p>
+            </div>
+            <div class="decoder-card">
                 <h3>fusion_blossom</h3>
                 <p>Parallel &amp; Fusion MWPM</p>
             </div>
             <div class="decoder-card">
                 <h3>tesseract</h3>
-                <p>Search-based / A* Syndrome Decoder</p>
+                <p>Search-based / A* Beam Decoder</p>
+            </div>
+            <div class="decoder-card">
+                <h3>mw_parity_factor</h3>
+                <p>Minimum-Weight Parity Factor (Hypergraph)</p>
+            </div>
+            <div class="decoder-card">
+                <h3>hypergraph_union_find</h3>
+                <p>Hypergraph Union-Find</p>
             </div>
             <div class="decoder-card">
                 <h3>bplsd</h3>
@@ -153,10 +205,6 @@
                 <p>Belief Propagation + MWPM</p>
             </div>
             <div class="decoder-card">
-                <h3>mwpf</h3>
-                <p>Minimum-Weight Parity Factor</p>
-            </div>
-            <div class="decoder-card">
                 <h3>belief_find</h3>
                 <p>Belief Propagation + Union-Find</p>
             </div>
@@ -164,10 +212,20 @@
 
         <h2>📊 Benchmark Rules</h2>
         <div class="methodology-box">
-            <p><strong>Same Track, Same Noise:</strong> All decoders receive identical syndrome batches sampled from <code>stim</code>.</p>
-            <p><strong>Pure Decoding Time:</strong> Graph compilation and shot sampling are excluded from the stopwatch—only batch syndrome decoding is timed.</p>
+            <p><strong>Same Track, Same Noise:</strong> All decoders receive identical syndrome batches sampled from <code>stim</code> (or <code>qiskit-aer</code> SI1000 stabilizer circuits mapped to Stim DEMs).</p>
+            <p><strong>Pure Decoding Time:</strong> DEM compilation and shot sampling are excluded from the stopwatch—only batch syndrome decoding is timed.</p>
         </div>
-
     </section>
+
+    <script>
+        document.querySelectorAll(".tab-btn[data-event]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn[data-event]").forEach((b) => b.classList.remove("active"));
+                document.querySelectorAll(".event-panel").forEach((p) => p.classList.remove("active"));
+                btn.classList.add("active");
+                document.getElementById(`panel-${btn.dataset.event}`).classList.add("active");
+            });
+        });
+    </script>
 </body>
 </html>
