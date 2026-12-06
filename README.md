@@ -49,41 +49,42 @@ cd QECathlon
 pip install -e ".[decoders]"   # or ".[all]" to include Qiskit Aer & dev tools
 ```
 
-(If all decoder packages are already installed in your environment, run pip install -e . --no-deps.)
+(If all decoder packages are already installed in your environment, run `pip install -e . --no-deps`.)
 
-Example Commands
+### Example Commands
 
 Run a full repetition-code sweep (ler, ratio, and pure-speed pareto plots):
 
-python -m qecathlon --code repetition --fmt svg
+`python -m qecathlon --code repetition --fmt svg`
 
 Run a lightweight single-point surface-code race (d=3, p=0.008):
 
-python -m qecathlon --code surface -d 3 --p 0.008 --workers 2 --shots 4000 --max-errors 80 --speed-shots 12000
+`python -m qecathlon --code surface -d 3 --p 0.008 --workers 2 --shots 4000 --max-errors 80 --speed-shots 12000`
 
 Run the Qiskit Aer SI1000 hybrid verification (pymatching, fusion_blossom, bplsd-serial-minsum):
 
-python -m qecathlon --code repetition --aer -d 5 --p 0.01 --shots 20000
+`python -m qecathlon --code repetition --aer -d 5 --p 0.01 --shots 20000`
 
 Regenerate plots from an existing CSV without re-sampling:
 
-python -m qecathlon --plot-only --csv results/bench_repetition.csv --code repetition --fmt pdf
+`python -m qecathlon --plot-only --csv results/bench_repetition.csv --code repetition --fmt pdf`
 
-📊 Methodology
+## 📊 Methodology
 
-  - Circuit & Sampling: Accuracy sweeps (ler, ratio) are generated and sampled using stim and sinter.collect under uniform circuit-level depolarizing noise (after_clifford_depolarization, after_reset_flip_probability,
-    before_measure_flip_probability).
-  - Qiskit Aer Bridge: qecathlon.aer simulates SI1000 circuit noise via AerSimulator(method="stabilizer") and maps raw mid-circuit/final measurements onto aligned Stim DEMs.
-  - Throughput Measurement: Wall-clock batch decoding time is measured strictly over decode_shots_bit_packed / decode_batch on pre-sampled shots (excluding DEM compilation and shot sampling overhead).
+  - Circuit & Sampling: Accuracy sweeps (ler, ratio) are generated and sampled using stim and sinter.collect under uniform circuit-level depolarizing noise (`after_clifford_depolarization`, `after_reset_flip_probability`, `before_measure_flip_probability`).
+  - Qiskit Aer Bridge: qecathlon.aer simulates SI1000 circuit noise via `AerSimulator(method="stabilizer")` and maps raw mid-circuit/final measurements onto aligned Stim DEMs.
+  - Throughput Measurement: Wall-clock batch decoding time is measured strictly over `decode_shots_bit_packed / decode_batch` on pre-sampled shots (excluding DEM compilation and shot sampling overhead).
   - Pareto Frontier: Highlights non-dominated decoders where no other decoder is both faster (higher shots/second) and more accurate (lower LER).
 
-🙏 Acknowledgments
+## 🙏 Acknowledgments
 
 Built on the open-source QEC ecosystem: Stim, Sinter, PyMatching, Fusion
 Blossom, MWPF, LDPC, StimBPOSD, BeliefMatching, Tesseract, and Qiskit Aer.
 
 Architecture, benchmarking utilities, and plotting workflows were developed with assistance from Google Gemini 4 Hydrogen.
 
-🤝 Contributing
+## 🤝 Contributing
 
-Want to enter a new decoder into the games or add a code family? Pull requests and issues are welcome!
+Want to enter a new decoder into the games or add a code family?
+
+Pull requests and issues are welcome!
